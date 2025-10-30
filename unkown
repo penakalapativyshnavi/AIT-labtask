@@ -1,1 +1,1223 @@
-
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyPo4DTDQ87J1lIlVPbniVQt",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/penakalapativyshnavi/AIT-labtask/blob/main/unkown\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "task 1 :\n",
+        "AIM:\n",
+        "To implement Breadth-First Search to determine the shortest path between two intersections in a city's road network.\n"
+      ],
+      "metadata": {
+        "id": "DUiDlz-S6wsJ"
+      }
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 2,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "svv9qEme6qqd",
+        "outputId": "c4e68918-cd9d-4dfe-bf29-116d0979ac9f"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Shortest path from A to F is: ['A', 'C', 'F']\n"
+          ]
+        }
+      ],
+      "source": [
+        "from collections import deque\n",
+        "\n",
+        "def bfs_shortest_path(graph, start, goal):\n",
+        "    visited = set()\n",
+        "    queue = deque([[start]])\n",
+        "\n",
+        "    if start == goal:\n",
+        "        return [start]\n",
+        "\n",
+        "    while queue:\n",
+        "        path = queue.popleft()\n",
+        "        node = path[-1]\n",
+        "\n",
+        "        if node not in visited:\n",
+        "            for neighbor in graph[node]:\n",
+        "                new_path = list(path)\n",
+        "                new_path.append(neighbor)\n",
+        "                queue.append(new_path)\n",
+        "                if neighbor == goal:\n",
+        "                    return new_path\n",
+        "            visited.add(node)\n",
+        "    return None\n",
+        "\n",
+        "# Example graph representing intersections and roads\n",
+        "city_graph = {\n",
+        "    'A': ['B', 'C'],\n",
+        "    'B': ['A', 'D', 'E'],\n",
+        "    'C': ['A', 'F'],\n",
+        "    'D': ['B'],\n",
+        "    'E': ['B', 'F'],\n",
+        "    'F': ['C', 'E']\n",
+        "}\n",
+        "\n",
+        "# Test\n",
+        "start = 'A'\n",
+        "goal = 'F'\n",
+        "shortest_path = bfs_shortest_path(city_graph, start, goal)\n",
+        "print(\"Shortest path from\", start, \"to\", goal, \"is:\", shortest_path)"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "Aim:\n",
+        "To implement Depth-First Search to explore a 2D forest grid and find a fire hotspot from a base station.\n"
+      ],
+      "metadata": {
+        "id": "n5l_E7yT7-hE"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "graph = {\n",
+        "'A': ['B', 'C'],\n",
+        "'B': ['D', 'E'],\n",
+        "'C': ['F'],\n",
+        "'D': [],\n",
+        "'E': ['G'],\n",
+        "'F': [],\n",
+        "'G': []\n",
+        "}\n",
+        "\n",
+        "# Depth First Search using a stack (recursive)\n",
+        "visited_dfs = set()\n",
+        "stack = []\n",
+        "\n",
+        "def dfs_stack_recursive():\n",
+        "    if not stack:\n",
+        "        return\n",
+        "    current = stack[-1]\n",
+        "\n",
+        "    unvisited_found = False\n",
+        "    for neighbor in graph[current]:\n",
+        "        if neighbor not in visited_dfs:\n",
+        "            visited_dfs.add(neighbor)\n",
+        "            print(neighbor, end=' ')\n",
+        "            stack.append(neighbor)\n",
+        "            unvisited_found = True\n",
+        "            break\n",
+        "\n",
+        "    if not unvisited_found:\n",
+        "        stack.pop()\n",
+        "    dfs_stack_recursive()\n",
+        "\n",
+        "start_node_dfs = 'A'\n",
+        "visited_dfs.add(start_node_dfs)\n",
+        "stack.append(start_node_dfs)\n",
+        "print(\"\\nDFS Traversal Output:\")\n",
+        "print(start_node_dfs, end=' ')\n",
+        "dfs_stack_recursive()\n",
+        "\n",
+        "\n",
+        "# Depth First Search for forest grid\n",
+        "def dfs_forest(grid, x, y, visited, path):\n",
+        "    rows, cols = len(grid), len(grid[0])\n",
+        "    # Boundary and obstacle check\n",
+        "    if x < 0 or y < 0 or x >= rows or y >= cols or grid[x][y] == 'X' or visited[x][y]:\n",
+        "        return False\n",
+        "\n",
+        "    path.append((x, y))\n",
+        "    visited[x][y] = True\n",
+        "    if grid[x][y] == 'H':\n",
+        "        return True\n",
+        "    # Move in 4 directions\n",
+        "    for dx, dy in [(-1,0), (1,0), (0,-1), (0,1)]:\n",
+        "        if dfs_forest(grid, x+dx, y+dy, visited, path):\n",
+        "            return True\n",
+        "    path.pop()\n",
+        "    return False\n",
+        "\n",
+        "# Forest grid\n",
+        "forest = [\n",
+        "    ['S', 'O', 'X', 'O'],\n",
+        "    ['X', 'O', 'X', 'O'],\n",
+        "    ['O', 'O', 'O', 'H'],\n",
+        "    ['X', 'X', 'O', 'X']\n",
+        "]\n",
+        "\n",
+        "rows, cols = len(forest), len(forest[0])\n",
+        "visited = [[False for _ in range(cols)] for _ in range(rows)]\n",
+        "path = []\n",
+        "\n",
+        "# Find start point\n",
+        "start_x, start_y = -1, -1\n",
+        "for i in range(rows):\n",
+        "    for j in range(cols):\n",
+        "        if forest[i][j] == 'S':\n",
+        "            start_x, start_y = i, j\n",
+        "            break\n",
+        "    if start_x != -1:\n",
+        "        break\n",
+        "\n",
+        "found = dfs_forest(forest, start_x, start_y, visited, path)\n",
+        "if found:\n",
+        "    print(\"Path to hotspot:\", path)\n",
+        "else:\n",
+        "    print(\"No hotspot found.\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "k47utcCe8DHO",
+        "outputId": "cff467d3-593b-4c22-920d-8e4c84e9896b"
+      },
+      "execution_count": 4,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "DFS Traversal Output:\n",
+            "A B D E G C F Path to hotspot: [(0, 0), (0, 1), (1, 1), (2, 1), (2, 2), (2, 3)]\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "Task 2:\n",
+        "AIM:\n",
+        "To implement a hill-climbing heuristic search algorithm for an autonomous robot navigating a grid-based warehouse layout. The robot will move from a starting point to the goal while minimizing distance using Manhattan Distance as the heuristic function.\n",
+        "\n"
+      ],
+      "metadata": {
+        "id": "A4F6JOzb8SEZ"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import random\n",
+        "# Sample 2D grid (5x6)\n",
+        "warehouse = [\n",
+        "    ['S', 'O', 'O', 'X', 'O', 'O'],\n",
+        "    ['X', 'X', 'O', 'X', 'O', 'X'],\n",
+        "    ['O', 'O', 'O', 'O', 'O', 'O'],\n",
+        "    ['O', 'X', 'X', 'X', 'X', 'O'],\n",
+        "    ['O', 'O', 'O', 'O', 'G', 'O']\n",
+        "]\n",
+        "\n",
+        "# Define goal and start\n",
+        "def find_position(grid, char):\n",
+        "    for i in range(len(grid)):\n",
+        "        for j in range(len(grid[0])):\n",
+        "            if grid[i][j] == char:\n",
+        "                return (i, j)\n",
+        "\n",
+        "start = find_position(warehouse, 'S')\n",
+        "goal = find_position(warehouse, 'G')\n",
+        "\n",
+        "# Manhattan distance heuristic\n",
+        "def heuristic(pos, goal):\n",
+        "    return abs(pos[0] - goal[0]) + abs(pos[1] - goal[1])\n",
+        "\n",
+        "# Valid neighbors (up, down, left, right)\n",
+        "def get_neighbors(grid, position):\n",
+        "    x, y = position\n",
+        "    moves = [(-1, 0), (1, 0), (0, -1), (0, 1)]\n",
+        "    neighbors = []\n",
+        "    for dx, dy in moves:\n",
+        "        nx, ny = x + dx, y + dy\n",
+        "        if 0 <= nx < len(grid) and 0 <= ny < len(grid[0]):\n",
+        "            if grid[nx][ny] in ['O', 'G']: # not blocked\n",
+        "                neighbors.append((nx, ny))\n",
+        "    return neighbors\n",
+        "\n",
+        "# Hill Climbing Algorithm\n",
+        "def hill_climbing(grid, start, goal):\n",
+        "    current = start\n",
+        "    path = [current]\n",
+        "    while current != goal:\n",
+        "        neighbors = get_neighbors(grid, current)\n",
+        "\n",
+        "        if not neighbors:\n",
+        "            print(\"Stuck at local maximum. No path to goal.\")\n",
+        "            return path\n",
+        "\n",
+        "        # Find the neighbor with the lowest heuristic value (closest to goal)\n",
+        "        next_move = min(neighbors, key=lambda n: heuristic(n, goal))\n",
+        "\n",
+        "        # If the best neighbor is not better than the current position, we are stuck\n",
+        "        if heuristic(next_move, goal) >= heuristic(current, goal):\n",
+        "            print(\"Reached local maximum. Cannot improve further.\")\n",
+        "            return path\n",
+        "\n",
+        "        current = next_move\n",
+        "        path.append(current)\n",
+        "    return path\n",
+        "\n",
+        "# Run the algorithm\n",
+        "path = hill_climbing(warehouse, start, goal)\n",
+        "\n",
+        "# Print path\n",
+        "print(\"\\nPath found:\")\n",
+        "for step in path:\n",
+        "    print(step)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "dtOo1-Rw8YQO",
+        "outputId": "4ffa33c2-98f5-497c-ae70-7117743063e9"
+      },
+      "execution_count": 6,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Reached local maximum. Cannot improve further.\n",
+            "\n",
+            "Path found:\n",
+            "(0, 0)\n",
+            "(0, 1)\n",
+            "(0, 2)\n",
+            "(1, 2)\n",
+            "(2, 2)\n",
+            "(2, 3)\n",
+            "(2, 4)\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "Task 3\n",
+        "AIM:\n",
+        "To implement the A* (A-Star) search algorithm in Python for computing the optimal evacuation path from an emergency site to a relief centre in a flood-affected city, using Manhattan distance as the heuristic function.\n"
+      ],
+      "metadata": {
+        "id": "WbNjQgvX8tnh"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import heapq\n",
+        "\n",
+        "def manhattan_distance(a, b):\n",
+        "    return abs(a[0] - b[0]) + abs(a[1] - b[1])\n",
+        "\n",
+        "def a_star_search(start, goal, graph):\n",
+        "    open_list = []\n",
+        "    heapq.heappush(open_list, (0, start)) # (f, node)\n",
+        "    came_from = {}\n",
+        "    g_score = {node: float('inf') for node in graph}\n",
+        "    g_score[start] = 0\n",
+        "    f_score = {node: float('inf') for node in graph}\n",
+        "    f_score[start] = manhattan_distance(start, goal)\n",
+        "\n",
+        "    while open_list:\n",
+        "        current_f, current = heapq.heappop(open_list)\n",
+        "\n",
+        "        if current == goal:\n",
+        "            # reconstruct path\n",
+        "            path = []\n",
+        "            total_cost = g_score[goal]\n",
+        "            while current in came_from:\n",
+        "                path.append(current)\n",
+        "                current = came_from[current]\n",
+        "            path.append(start)\n",
+        "            path.reverse()\n",
+        "            return path, total_cost\n",
+        "\n",
+        "        for neighbor, cost in graph[current]:\n",
+        "            tentative_g = g_score[current] + cost\n",
+        "            if tentative_g < g_score[neighbor]:\n",
+        "                came_from[neighbor] = current\n",
+        "                g_score[neighbor] = tentative_g\n",
+        "                f_score[neighbor] = tentative_g + manhattan_distance(neighbor, goal)\n",
+        "                heapq.heappush(open_list, (f_score[neighbor], neighbor))\n",
+        "\n",
+        "    return None, float('inf')\n",
+        "\n",
+        "# Sample Input:\n",
+        "graph = {\n",
+        "(0, 0): [((1, 0), 1), ((0, 1), 4)],\n",
+        "(1, 0): [((0, 0), 1), ((1, 1), 2)],\n",
+        "(0, 1): [((0, 0), 4), ((1, 1), 3)],\n",
+        "(1, 1): [((1, 0), 2), ((0, 1), 3), ((2, 1), 1)],\n",
+        "(2, 1): [((1, 1), 1), ((2, 2), 2)],\n",
+        "(2, 2): [((2, 1), 2)]\n",
+        "}\n",
+        "start = (0, 0)\n",
+        "goal = (2, 2)\n",
+        "\n",
+        "path, cost = a_star_search(start, goal, graph)\n",
+        "print(\"Optimal Path:\", path)\n",
+        "print(\"Total Cost:\", cost)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "BPcHT4Zv8wja",
+        "outputId": "739825f0-84b6-4d79-9766-0392c540a74f"
+      },
+      "execution_count": 34,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Optimal Path: [(0, 0), (1, 0), (1, 1), (2, 1), (2, 2)]\n",
+            "Total Cost: 6\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "Task 4\n",
+        "\n",
+        "AIM:\n",
+        "To implement the Mini-Max algorithm using recursion in Python to design an AI opponent for the game of Tic-Tac-Toe. The algorithm evaluates all possible moves using depth-first search on the game tree, selecting the best move for the AI (MAX player) while assuming the opponent (MIN player) plays optimally.\n"
+      ],
+      "metadata": {
+        "id": "DTHYmttf-AlL"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def print_board(board):\n",
+        "    for row in board:\n",
+        "        print(row)\n",
+        "    print()\n",
+        "\n",
+        "def check_winner(board):\n",
+        "    for i in range(3):\n",
+        "        if board[i][0] == board[i][1] == board[i][2] != '_':\n",
+        "            return board[i][0]\n",
+        "        if board[0][i] == board[1][i] == board[2][i] != '_':\n",
+        "            return board[0][i]\n",
+        "    if board[0][0] == board[1][1] == board[2][2] != '_':\n",
+        "        return board[0][0]\n",
+        "    if board[0][2] == board[1][1] == board[2][0] != '_':\n",
+        "        return board[0][2]\n",
+        "    return None\n",
+        "\n",
+        "def is_full(board):\n",
+        "    return all(cell != '_' for row in board for cell in row)\n",
+        "\n",
+        "def minimax(board, is_maximizing):\n",
+        "    winner = check_winner(board)\n",
+        "    if winner == 'X':\n",
+        "        return 1\n",
+        "    elif winner == 'O':\n",
+        "        return -1\n",
+        "    elif is_full(board):\n",
+        "        return 0\n",
+        "\n",
+        "    if is_maximizing:\n",
+        "        best_score = -float('inf')\n",
+        "        for i in range(3):\n",
+        "            for j in range(3):\n",
+        "                if board[i][j] == '_':\n",
+        "                    board[i][j] = 'X'\n",
+        "                    score = minimax(board, False)\n",
+        "                    board[i][j] = '_'\n",
+        "                    best_score = max(score, best_score)\n",
+        "        return best_score\n",
+        "    else:\n",
+        "        best_score = float('inf')\n",
+        "        for i in range(3):\n",
+        "            for j in range(3):\n",
+        "                if board[i][j] == '_':\n",
+        "                    board[i][j] = 'O'\n",
+        "                    score = minimax(board, True)\n",
+        "                    board[i][j] = '_'\n",
+        "                    best_score = min(score, best_score)\n",
+        "        return best_score\n",
+        "\n",
+        "def best_move(board):\n",
+        "    best_score = -float('inf')\n",
+        "    move = None\n",
+        "    for i in range(3):\n",
+        "        for j in range(3):\n",
+        "            if board[i][j] == '_':\n",
+        "                board[i][j] = 'X'\n",
+        "                score = minimax(board, False)\n",
+        "                board[i][j] = '_'\n",
+        "                if score > best_score:\n",
+        "                    best_score = score\n",
+        "                    move = (i, j)\n",
+        "    return move\n",
+        "\n",
+        "# Sample Input:\n",
+        "\n",
+        "board = [\n",
+        "['X', 'O', 'X'],\n",
+        "['_', 'O', '_'],\n",
+        "['_', '_', '_']\n",
+        "]\n",
+        "print(\"Current Board:\")\n",
+        "print_board(board)\n",
+        "\n",
+        "move = best_move(board)\n",
+        "print(f\"AI recommends move at position: {move}\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "5Tga0Dy9-AAD",
+        "outputId": "e0f686d3-73b8-4966-aae2-fec0f75475f9"
+      },
+      "execution_count": 15,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Current Board:\n",
+            "['X', 'O', 'X']\n",
+            "['_', 'O', '_']\n",
+            "['_', '_', '_']\n",
+            "\n",
+            "AI recommends move at position: (2, 1)\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "Task 5\n",
+        "\n",
+        "AIM:\n",
+        "To implement the Ant Colony Optimization (ACO) algorithm in Python to find the shortest delivery route that minimizes trip duration in a ride-sharing or food delivery scenario.\n",
+        "\n"
+      ],
+      "metadata": {
+        "id": "zQwt4bqi-fya"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import random\n",
+        "import numpy as np\n",
+        "\n",
+        "# Distance matrix (simulated travel time between delivery points)\n",
+        "distance_matrix = [\n",
+        "[0, 2, 2, 5, 7],\n",
+        "[2, 0, 4, 8, 2],\n",
+        "[2, 4, 0, 1, 3],\n",
+        "[5, 8, 1, 0, 2],\n",
+        "[7, 2, 3, 2, 0]\n",
+        "]\n",
+        "\n",
+        "num_ants = 5\n",
+        "num_cities = len(distance_matrix)\n",
+        "num_iterations = 100\n",
+        "evaporation_rate = 0.5\n",
+        "alpha = 1 # pheromone importance\n",
+        "beta = 2 # distance importance\n",
+        "\n",
+        "# Initialize pheromone levels\n",
+        "pheromone = [[1 for _ in range(num_cities)] for _ in range(num_cities)]\n",
+        "\n",
+        "def calculate_probability(from_city, to_city, visited):\n",
+        "    if to_city in visited:\n",
+        "        return 0\n",
+        "    pher = pheromone[from_city][to_city] ** alpha\n",
+        "    heuristic = (1 / distance_matrix[from_city][to_city]) ** beta\n",
+        "    return pher * heuristic\n",
+        "\n",
+        "def select_next_city(current_city, visited):\n",
+        "    probabilities = [calculate_probability(current_city, i, visited) for i in range(num_cities)]\n",
+        "    total = sum(probabilities)\n",
+        "    if total == 0:\n",
+        "        return random.choice([i for i in range(num_cities) if i not in visited])\n",
+        "    probabilities = [p / total for p in probabilities]\n",
+        "    return np.random.choice(range(num_cities), p=probabilities)\n",
+        "\n",
+        "def build_solution():\n",
+        "    solutions = []\n",
+        "    for _ in range(num_ants):\n",
+        "        visited = []\n",
+        "        current_city = random.randint(0, num_cities - 1)\n",
+        "        visited.append(current_city)\n",
+        "\n",
+        "        while len(visited) < num_cities:\n",
+        "            next_city = select_next_city(current_city, visited)\n",
+        "            visited.append(next_city)\n",
+        "            current_city = next_city\n",
+        "        solutions.append(visited)\n",
+        "\n",
+        "    return solutions\n",
+        "\n",
+        "def route_distance(route):\n",
+        "    return sum(distance_matrix[route[i]][route[i + 1]] for i in range(len(route) - 1)) + distance_matrix[route[-1]][route[0]]\n",
+        "\n",
+        "def update_pheromones(solutions):\n",
+        "    global pheromone\n",
+        "    for i in range(num_cities):\n",
+        "        for j in range(num_cities):\n",
+        "            pheromone[i][j] *= (1 - evaporation_rate)\n",
+        "    for route in solutions:\n",
+        "        dist = route_distance(route)\n",
+        "        for i in range(num_cities):\n",
+        "            from_city = route[i]\n",
+        "            to_city = route[(i + 1) % num_cities]\n",
+        "            pheromone[from_city][to_city] += 1.0 / dist\n",
+        "\n",
+        "best_route = None\n",
+        "best_distance = float('inf')\n",
+        "\n",
+        "for _ in range(num_iterations):\n",
+        "    solutions = build_solution()\n",
+        "    update_pheromones(solutions)\n",
+        "    for route in solutions:\n",
+        "        dist = route_distance(route)\n",
+        "        if dist < best_distance:\n",
+        "            best_distance = dist\n",
+        "            best_route = route\n",
+        "\n",
+        "print(\"Best route found:\", best_route)\n",
+        "print(\"Total trip duration:\", best_distance)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "fYRkHBGj-mes",
+        "outputId": "c930abb4-4e80-4b24-f096-ab38d3cd2581"
+      },
+      "execution_count": 17,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Best route found: [2, np.int64(0), np.int64(1), np.int64(4), np.int64(3)]\n",
+            "Total trip duration: 9\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "Task 6\n",
+        "\n",
+        "AIM:\n",
+        "To assign color tags to students in a classroom such that no two students sitting adjacent (left, right, front, or back) to each other wear the same color tag, using a constraint satisfaction approach and the Greedy Coloring Algorithm.\n"
+      ],
+      "metadata": {
+        "id": "OroXWkQW-2Od"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "pip install networkx matplotlib\n",
+        "import networkx as nx\n",
+        "import matplotlib.pyplot as plt\n",
+        "\n",
+        "# Define the graph (Classroom seating as adjacency list)\n",
+        "graph = {\n",
+        "'A': ['B', 'D'],\n",
+        "'B': ['A', 'C', 'E'],\n",
+        "'C': ['B', 'F'],\n",
+        "'D': ['A', 'E', 'G'],\n",
+        "'E': ['B', 'D', 'F', 'H'],\n",
+        "'F': ['C', 'E', 'I'],\n",
+        "'G': ['D', 'H'],\n",
+        "'H': ['E', 'G', 'I'],\n",
+        "'I': ['F', 'H']\n",
+        "}\n",
+        "\n",
+        "# Available color palette (extendable if needed)\n",
+        "color_palette = ['red', 'green', 'blue', 'yellow', 'orange', 'purple', 'cyan', 'brown']\n",
+        "\n",
+        "# Greedy coloring algorithm\n",
+        "def greedy_coloring(graph):\n",
+        "    color_assignment = {}\n",
+        "    for node in graph:\n",
+        "        # Collect used colors from adjacent nodes\n",
+        "        used_colors = {color_assignment.get(neigh) for neigh in graph[node] if neigh in color_assignment}\n",
+        "        # Assign the lowest unused color\n",
+        "        for color in color_palette:\n",
+        "            if color not in used_colors:\n",
+        "                color_assignment[node] = color\n",
+        "                break\n",
+        "    return color_assignment\n",
+        "\n",
+        "# Apply the greedy coloring\n",
+        "coloring_result = greedy_coloring(graph)\n",
+        "\n",
+        "# Create a graph using NetworkX\n",
+        "G = nx.Graph()\n",
+        "for node, neighbors in graph.items():\n",
+        "    for neighbor in neighbors:\n",
+        "        G.add_edge(node, neighbor)\n",
+        "\n",
+        "# Prepare node colors from coloring result\n",
+        "node_colors = [coloring_result[node] for node in G.nodes()]\n",
+        "\n",
+        "# Set positions manually to mimic a 3x3 classroom seating grid\n",
+        "positions = {\n",
+        "'A': (0, 2),\n",
+        "'B': (1, 2),\n",
+        "'C': (2, 2),\n",
+        "'D': (0, 1),\n",
+        "'E': (1, 1),\n",
+        "'F': (2, 1),\n",
+        "'G': (0, 0),\n",
+        "'H': (1, 0),\n",
+        "'I': (2, 0)\n",
+        "}\n",
+        "\n",
+        "# Plotting the graph\n",
+        "plt.figure(figsize=(8, 6))\n",
+        "nx.draw(G, pos=positions, with_labels=True, node_color=node_colors, node_size=1200, font_size=14, font_weight='bold')\n",
+        "plt.title(\"Classroom Seating Plan - Greedy Coloring\", fontsize=16)\n",
+        "plt.axis('off')\n",
+        "plt.show()\n",
+        "\n",
+        "# Print the color assignment\n",
+        "print(\"Seat : Assigned Color\")\n",
+        "for seat, color in coloring_result.items():\n",
+        "    print(f\"{seat} : {color}\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 106
+        },
+        "id": "Yfdpgnw2-9tp",
+        "outputId": "0c4f6386-c72e-4194-fd26-81044fac9ec2"
+      },
+      "execution_count": 19,
+      "outputs": [
+        {
+          "output_type": "error",
+          "ename": "SyntaxError",
+          "evalue": "invalid syntax (ipython-input-2613787063.py, line 1)",
+          "traceback": [
+            "\u001b[0;36m  File \u001b[0;32m\"/tmp/ipython-input-2613787063.py\"\u001b[0;36m, line \u001b[0;32m1\u001b[0m\n\u001b[0;31m    pip install networkx matplotlib\u001b[0m\n\u001b[0m        ^\u001b[0m\n\u001b[0;31mSyntaxError\u001b[0m\u001b[0;31m:\u001b[0m invalid syntax\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "390360ed",
+        "outputId": "aa9820f5-ff74-4d32-8220-10714f2e5f13"
+      },
+      "source": [
+        "!pip install networkx matplotlib"
+      ],
+      "execution_count": 20,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Requirement already satisfied: networkx in /usr/local/lib/python3.12/dist-packages (3.5)\n",
+            "Requirement already satisfied: matplotlib in /usr/local/lib/python3.12/dist-packages (3.10.0)\n",
+            "Requirement already satisfied: contourpy>=1.0.1 in /usr/local/lib/python3.12/dist-packages (from matplotlib) (1.3.3)\n",
+            "Requirement already satisfied: cycler>=0.10 in /usr/local/lib/python3.12/dist-packages (from matplotlib) (0.12.1)\n",
+            "Requirement already satisfied: fonttools>=4.22.0 in /usr/local/lib/python3.12/dist-packages (from matplotlib) (4.60.1)\n",
+            "Requirement already satisfied: kiwisolver>=1.3.1 in /usr/local/lib/python3.12/dist-packages (from matplotlib) (1.4.9)\n",
+            "Requirement already satisfied: numpy>=1.23 in /usr/local/lib/python3.12/dist-packages (from matplotlib) (2.0.2)\n",
+            "Requirement already satisfied: packaging>=20.0 in /usr/local/lib/python3.12/dist-packages (from matplotlib) (25.0)\n",
+            "Requirement already satisfied: pillow>=8 in /usr/local/lib/python3.12/dist-packages (from matplotlib) (11.3.0)\n",
+            "Requirement already satisfied: pyparsing>=2.3.1 in /usr/local/lib/python3.12/dist-packages (from matplotlib) (3.2.5)\n",
+            "Requirement already satisfied: python-dateutil>=2.7 in /usr/local/lib/python3.12/dist-packages (from matplotlib) (2.9.0.post0)\n",
+            "Requirement already satisfied: six>=1.5 in /usr/local/lib/python3.12/dist-packages (from python-dateutil>=2.7->matplotlib) (1.17.0)\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 835
+        },
+        "id": "0769ba6d",
+        "outputId": "03f73b4f-916c-4671-9638-0d275f9cd04c"
+      },
+      "source": [
+        "import networkx as nx\n",
+        "import matplotlib.pyplot as plt\n",
+        "\n",
+        "# Define the graph (Classroom seating as adjacency list)\n",
+        "graph = {\n",
+        "'A': ['B', 'D'],\n",
+        "'B': ['A', 'C', 'E'],\n",
+        "'C': ['B', 'F'],\n",
+        "'D': ['A', 'E', 'G'],\n",
+        "'E': ['B', 'D', 'F', 'H'],\n",
+        "'F': ['C', 'E', 'I'],\n",
+        "'G': ['D', 'H'],\n",
+        "'H': ['E', 'G', 'I'],\n",
+        "'I': ['F', 'H']\n",
+        "}\n",
+        "\n",
+        "# Available color palette (extendable if needed)\n",
+        "color_palette = ['red', 'green', 'blue', 'yellow', 'orange', 'purple', 'cyan', 'brown']\n",
+        "\n",
+        "# Greedy coloring algorithm\n",
+        "def greedy_coloring(graph):\n",
+        "    color_assignment = {}\n",
+        "    # Order nodes by degree in descending order for potentially better coloring\n",
+        "    nodes_by_degree = sorted(graph.keys(), key=lambda x: len(graph[x]), reverse=True)\n",
+        "\n",
+        "    for node in nodes_by_degree:\n",
+        "        # Collect used colors from adjacent nodes\n",
+        "        used_colors = {color_assignment.get(neigh) for neigh in graph.get(node, []) if neigh in color_assignment} # Use .get() with default empty list\n",
+        "        # Assign the lowest unused color\n",
+        "        for color in color_palette:\n",
+        "            if color not in used_colors:\n",
+        "                color_assignment[node] = color\n",
+        "                break\n",
+        "    return color_assignment\n",
+        "\n",
+        "# Apply the greedy coloring\n",
+        "coloring_result = greedy_coloring(graph)\n",
+        "\n",
+        "# Create a graph using NetworkX\n",
+        "G = nx.Graph(graph)\n",
+        "\n",
+        "# Prepare node colors from coloring result\n",
+        "node_colors = [coloring_result.get(node, 'gray') for node in G.nodes()] # Use .get() with a default color\n",
+        "\n",
+        "# Set positions manually to mimic a 3x3 classroom seating grid\n",
+        "positions = {\n",
+        "'A': (0, 2),\n",
+        "'B': (1, 2),\n",
+        "'C': (2, 2),\n",
+        "'D': (0, 1),\n",
+        "'E': (1, 1),\n",
+        "'F': (2, 1),\n",
+        "'G': (0, 0),\n",
+        "'H': (1, 0),\n",
+        "'I': (2, 0)\n",
+        "}\n",
+        "\n",
+        "# Plotting the graph\n",
+        "plt.figure(figsize=(8, 6))\n",
+        "nx.draw(G, pos=positions, with_labels=True, node_color=node_colors, node_size=1200, font_size=14, font_weight='bold', edge_color='gray') # Added edge_color\n",
+        "plt.title(\"Classroom Seating Plan - Greedy Coloring\", fontsize=16)\n",
+        "plt.axis('off')\n",
+        "plt.show()\n",
+        "\n",
+        "# Print the color assignment\n",
+        "print(\"Seat : Assigned Color\")\n",
+        "for seat, color in coloring_result.items():\n",
+        "    print(f\"{seat} : {color}\")"
+      ],
+      "execution_count": 21,
+      "outputs": [
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<Figure size 800x600 with 1 Axes>"
+            ],
+            "image/png": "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PK9Hjx5Gknn55ZdLbTf0t7v88svLXcvs2bONJHPHHXcUuz0cYcZxHPP111+XeN6SJUuMJNO6detit//+9783kkyvXr1K3d7tt98etjCzf/9+8+GHHxZ2nGrUqGE2bNhw3J/teEp7TRnza5jJzMwsNbBOnDjRSDK///3vT2h7FXXKKacYSeauu+4q9f5FixaVOCM3evRo8+233xZ7XKjTXdqRfWOMeeyxx4wkc/HFF5d6/759+0yDBg1MIBAwu3fvLry9Ivv6J598Uvi3LHrAJeS1114rsyN8ww03GEnm/vvvL/G8k08+2Ugy77zzTqm1HC20f0sya9asKddziqroe1lZYeb+++8v3PdK88ADDxhJpm3btsVuDwWOOnXqlHrmzJjyhZmZM2eWuC83N7cwYBV93X300UeF78e7du0q8by3336bMIOYwzUzQDl8//33euSRR3TzzTdr/PjxGjNmjMaMGaPt27dLUrFx/l26dJHf79fcuXM1a9as486aFhpHP2nSJL3zzjvKzc0tV02dO3dW69atS9y+bNky7d+/X3Xq1NEll1xS4v7q1avryiuvlCR98MEHhbeHxk9feeWVpY7/v+yyy1S7dm3t27evcBraojIzM0u9hqVt27aSpH79+ik5ObnM+7ds2VLaj1mqhIQEPfjgg9qwYYMee+wxXXXVVTr55JPlOI5+/vlnzZo1Sx06dChW588//6wvvvhC1apVK/X3IqnwmqPPPvusxH379+/XSy+9pLvvvlsTJkwo3AdeeeUVSSrzWo/KaN68uTp27Fji9lNOOUWSSlz79OGHH0qSrr766lLbK+v28rrvvvsKx/GnpKSoT58++vLLL9WgQQO98cYbatasWbnbOpHXVFEXX3xxqdf8lPU78cq3336rZ555psS/bdu2lfr4K664otTb//nPf0qShg8fXur9KSkp6tq1q/Lz87V06VJJFd/XQ+8BAwcOVN26dUs8Z/DgwWVOWDF16lQ5jqPZs2crPz+/8PZ///vfWrNmjdq1a6fzzz+/1OeGW2Xfy8pqb/To0aXeP378eEnutY+lvY+dd955lZroo7S/YVJSUuH7f9F9PvQeMHDgwFKvHb3ooouUlpZW4VqAaMRsZogJ9evXl+ROyRtOBQUFuvHGGzV79mwZY8p83N69ewu/zsjI0IMPPqg77rhDN954o2688Ua1aNFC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YQYAAACAlQgzAAAAAKxEmAEAAABgJcIMAAAAACsRZgAAAABYiTADAAAAwEqEGQAAAABWIswAAAAAsBJhBgAAAICVCDMAAAAArESYAQAAAGAlwgwAAAAAKxFmAAAAAFiJMAMAAADASoQZAAAAAFYizAAAAACwEmEGAAAAgJUIMwAAAACsRJgBAAAAYCXCDAAAAAArEWYAAAAAWIkwAwAAAMBKhBkAAAAAViLMAAAAALASYQYAAACAlQgzAAAAAKxEmAEAAABgJcIMAAAAACsRZgAAAABYiTADAAAAwEqEGQAAAABWIswAAAAAsBJhBgAAAICVCDMAAAAArESYAQAAAGAlwgwAAAAAKxFmAAAAAFiJMAMAAADASoQZAAAAAFYizAAAAACwEmEGAAAAgJUIMwAAAACsRJgBAAAAYCXCDAAAAAArEWYAAAAAWIkwAwAAAMBKhBkAAAAAViLMAAAAALASYQYAAACAlQgzAAAAAKxEmAEAAABgJcIMAAAAACsRZgAAAABYiTADAAAAwEqEGQAAAABWIswAAAAAsBJhBgAAAICVCDMAAAAArESYAQAAAGAlwgwAAAAAKxFmAAAAAFiJMAMAAADASoQZAAAAAFYizAAAAACwEmEGAAAAgJUIMwAAAACsRJgBAAAAYCXCDAAAAAArEWYAAAAAWIkwAwAAAMBKhBkAAAAAViLMAAAAALASYQYAAACAlQgzAAAAAKxEmAEAAABgJcIMAAAAACsRZgAAAABYiTADAAAAwEqEGQAAAABWIswAAAAAsBJhBgAAAICVCDMAAAAArESYAQAAAGAlwgwAAAAAKxFmAAAAAFiJMAMAAADASoQZAAAAAFYizAAAAACwEmEGAAAAgJUIMwAAAACsRJgBAAAAYCXCDAAAAAArEWYAAAAAWIkwAwAAAMBKhBkAAAAAViLMAAAAALASYQYAAACAlQgzAAAAAKxEmAEAAABgJcIMAAAAACsRZgAAAABYiTADAAAAwEqEGQAAAABWIswAAAAAsBJhBgAAAICVCDMAAAAArESYAQAAAGAlwgwAAAAAKxFmAAAAAFiJMAMAAADASoQZAAAAAFYizAAAAACwEmEGAAAAgJUIMwAAAACsRJgBAAAAYCXCDAAAAAArEWYAAAAAWIkwAwAAAMBKhBkAAAAAViLMAAAAALASYQYAAACAlQgzAAAAAKxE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\n"
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Seat : Assigned Color\n",
+            "E : red\n",
+            "B : green\n",
+            "D : green\n",
+            "F : green\n",
+            "H : green\n",
+            "A : red\n",
+            "C : red\n",
+            "G : red\n",
+            "I : red\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "Task 7\n",
+        "\n",
+        "\n",
+        "AIM:\n",
+        "To implement a solution to the Monkey-Banana problem using goal stack planning in Python, demonstrating how an intelligent agent (monkey) achieves a goal by planning a sequence of actions such as walking, pushing a box, climbing it, and grasping bananas.\n",
+        "\n"
+      ],
+      "metadata": {
+        "id": "tgDfD7N__WdD"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "state = {\n",
+        "'monkey_location': 'door',\n",
+        "'box_location': 'window',\n",
+        "'monkey_on_box': False,\n",
+        "'monkey_has_banana': False\n",
+        "}\n",
+        "\n",
+        "goal_stack = ['has(monkey, banana)']\n",
+        "actions = []\n",
+        "\n",
+        "def walk(x, y):\n",
+        "    state['monkey_location'] = y\n",
+        "    actions.append(f\"Walk from {x} to {y}\")\n",
+        "\n",
+        "def push(x, y):\n",
+        "    state['monkey_location'] = y\n",
+        "    state['box_location'] = y\n",
+        "    actions.append(f\"Push box from {x} to {y}\")\n",
+        "\n",
+        "def climb_up():\n",
+        "    state['monkey_on_box'] = True\n",
+        "    actions.append(\"Climb up the box\")\n",
+        "\n",
+        "def grasp():\n",
+        "    state['monkey_has_banana'] = True\n",
+        "    actions.append(\"Grasp the banana\")\n",
+        "\n",
+        "while goal_stack:\n",
+        "    goal = goal_stack.pop()\n",
+        "\n",
+        "    if goal == 'has(monkey, banana)':\n",
+        "        if not state['monkey_has_banana']:\n",
+        "            goal_stack.append('perform(grasp)')\n",
+        "            goal_stack.append('at(monkey, middle)') # Assuming 'middle' is where the banana is\n",
+        "            goal_stack.append('on(monkey, box)')\n",
+        "    elif goal == 'perform(grasp)':\n",
+        "        # Assuming banana is at 'middle' and monkey needs to be on box at 'middle'\n",
+        "        if state['monkey_location'] == 'middle' and state['monkey_on_box']:\n",
+        "            grasp()\n",
+        "    elif goal == 'on(monkey, box)':\n",
+        "        if not state['monkey_on_box']:\n",
+        "            if state['monkey_location'] == state['box_location']:\n",
+        "                goal_stack.append('perform(climb_up)')\n",
+        "            else:\n",
+        "                # Need to be at the box location first\n",
+        "                goal_stack.append('perform(climb_up)')\n",
+        "                goal_stack.append(f'at(monkey, {state[\"box_location\"]})')\n",
+        "    elif goal == 'perform(climb_up)':\n",
+        "        climb_up()\n",
+        "    elif goal.startswith('at(monkey,'):\n",
+        "        target = goal.split(',')[1].strip(' )')\n",
+        "        if state['monkey_location'] != target:\n",
+        "            # If at box location and target is box location, push the box\n",
+        "            if state['box_location'] == state['monkey_location'] and target != state['box_location']:\n",
+        "                 push(state['box_location'], target)\n",
+        "            # If not at box location, just walk\n",
+        "            elif state['monkey_location'] != state['box_location'] or target == state['box_location']:\n",
+        "                 walk(state['monkey_location'], target)\n",
+        "\n",
+        "\n",
+        "print(\"Monkey-Banana Planning Actions:\")\n",
+        "for step in actions:\n",
+        "    print(\"➤\", step)\n",
+        "\n",
+        "print(\"\\nFinal State:\")\n",
+        "for key, value in state.items():\n",
+        "    print(f\"{key}: {value}\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "FZN08frx_cn2",
+        "outputId": "fcb37e0a-0d24-4891-ca90-83f61e5a0314"
+      },
+      "execution_count": 23,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Monkey-Banana Planning Actions:\n",
+            "➤ Walk from door to window\n",
+            "➤ Climb up the box\n",
+            "➤ Push box from window to middle\n",
+            "➤ Grasp the banana\n",
+            "\n",
+            "Final State:\n",
+            "monkey_location: middle\n",
+            "box_location: middle\n",
+            "monkey_on_box: True\n",
+            "monkey_has_banana: True\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "Task 8\n",
+        "\n",
+        "AIM:\n",
+        "To implement the 4-Queens Problem using the backtracking algorithm in Python by placing 4 security guards in a museum (4x4 grid) such that no two guards are able to monitor each other (i.e., no two guards are in the same row, column, or diagonal).\n"
+      ],
+      "metadata": {
+        "id": "6dJtEUYq_w6h"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "N = 4 # Size of the grid\n",
+        "\n",
+        "# Function to print the board\n",
+        "def print_board(board):\n",
+        "    for row in board:\n",
+        "        print(\" \".join('G' if col else '.' for col in row))\n",
+        "    print()\n",
+        "\n",
+        "# Check if it's safe to place a guard at board[row][col]\n",
+        "def is_safe(board, row, col):\n",
+        "    # Check vertical up\n",
+        "    for i in range(row):\n",
+        "        if board[i][col] == 1:\n",
+        "            return False\n",
+        "    # Check upper left diagonal\n",
+        "    i, j = row - 1, col - 1\n",
+        "    while i >= 0 and j >= 0:\n",
+        "        if board[i][j] == 1:\n",
+        "            return False\n",
+        "        i -= 1\n",
+        "        j -= 1\n",
+        "    # Check upper right diagonal\n",
+        "    i, j = row - 1, col + 1\n",
+        "    while i >= 0 and j < N:\n",
+        "        if board[i][j] == 1:\n",
+        "            return False\n",
+        "        i -= 1\n",
+        "        j += 1\n",
+        "    return True\n",
+        "\n",
+        "# Backtracking function\n",
+        "def solve_n_queens(board, row):\n",
+        "    if row == N:\n",
+        "        print_board(board)\n",
+        "        return True\n",
+        "    res = False\n",
+        "    for col in range(N):\n",
+        "        if is_safe(board, row, col):\n",
+        "            board[row][col] = 1\n",
+        "            res = solve_n_queens(board, row + 1) or res\n",
+        "            board[row][col] = 0 # Backtrack\n",
+        "    return res\n",
+        "\n",
+        "# Initialize the board\n",
+        "board = [[0 for _ in range(N)] for _ in range(N)]\n",
+        "print(\"Valid configurations for placing 4 guards:\\n\")\n",
+        "solve_n_queens(board, 0)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "wTLfoh2u_zRJ",
+        "outputId": "c813d9d8-c67a-4864-8139-5151ec887fb3"
+      },
+      "execution_count": 25,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Valid configurations for placing 4 guards:\n",
+            "\n",
+            ". G . .\n",
+            ". . . G\n",
+            "G . . .\n",
+            ". . G .\n",
+            "\n",
+            ". . G .\n",
+            "G . . .\n",
+            ". . . G\n",
+            ". G . .\n",
+            "\n"
+          ]
+        },
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "True"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 25
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "Task 9\n",
+        "Aim:\n",
+        "To build an intelligent chatbot system with Python and DialogFlow using an interactive text\n",
+        "\n",
+        "mining framework for exploration of semantic flow in a large corpus of Text\n"
+      ],
+      "metadata": {
+        "id": "x6RPgR4BDeQW"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [],
+      "metadata": {
+        "id": "LH5eOwN7DngT"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "Task 10\n",
+        "\n",
+        "AIM:\n",
+        "To implement a simple fact-based knowledge representation system using logic-based programming in Python by storing and querying basic real-world facts like who likes what, who owns what, and identifying object attributes.\n"
+      ],
+      "metadata": {
+        "id": "0aye_aodAomu"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Simple Knowledge Base using dictionaries\n",
+        "# Knowledge Base: Each key is a predicate with subject-object pairs\n",
+        "knowledge_base = {\n",
+        "    'likes': {\n",
+        "        'Ram': 'Mango',\n",
+        "        'Bill': 'Cindy'\n",
+        "    },\n",
+        "    'is_a': {\n",
+        "        'Seema': 'Girl'\n",
+        "    },\n",
+        "    'color': {\n",
+        "        'Rose': 'Red'\n",
+        "    },\n",
+        "    'owns': {\n",
+        "        'John': 'Gold'\n",
+        "    }\n",
+        "}\n",
+        "\n",
+        "# Query 1: Is Seema a girl?\n",
+        "def is_seema_a_girl():\n",
+        "    return knowledge_base['is_a'].get('Seema') == 'Girl'\n",
+        "\n",
+        "# Query 2: Does Bill like someone?\n",
+        "def who_does_bill_like():\n",
+        "    return knowledge_base['likes'].get('Bill', None)\n",
+        "\n",
+        "# Query 3: What color is Rose?\n",
+        "def color_of_rose():\n",
+        "    return knowledge_base['color'].get('Rose', None)\n",
+        "\n",
+        "# Run the queries\n",
+        "print(\"Query: Is Seema a girl?\")\n",
+        "print(\"Answer:\", \"Yes\" if is_seema_a_girl() else \"No\")\n",
+        "\n",
+        "print(\"\\nQuery: Does Bill like someone?\")\n",
+        "bill_likes = who_does_bill_like()\n",
+        "print(\"Answer:\", f\"Yes, Bill likes {bill_likes}\" if bill_likes else \"No\")\n",
+        "\n",
+        "print(\"\\nQuery: What color is Rose?\")\n",
+        "rose_color = color_of_rose()\n",
+        "print(\"Answer:\", f\"Rose is {rose_color}\" if rose_color else \"Unknown\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Oy18WtYCAurU",
+        "outputId": "0bf9441e-4b4b-4467-8caf-90982a701204"
+      },
+      "execution_count": 31,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Query: Is Seema a girl?\n",
+            "Answer: Yes\n",
+            "\n",
+            "Query: Does Bill like someone?\n",
+            "Answer: Yes, Bill likes Cindy\n",
+            "\n",
+            "Query: What color is Rose?\n",
+            "Answer: Rose is Red\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [],
+      "metadata": {
+        "id": "NWkiwnC26uqv"
+      }
+    }
+  ]
+}
